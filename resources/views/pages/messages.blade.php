@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Unpamgram - Messages')
+@section('title', 'Linera - Messages')
 
 @section('content')
 <div class="flex w-full h-[calc(100dvh-56px)] md:h-screen overflow-hidden bg-navy-bg">
@@ -26,8 +26,16 @@
                     </div>
                     <div class="text-xs text-slate-400 truncate mt-0.5">
                         @if($contact->last_message)
-                            {{ $contact->last_message->sender_id === Auth::id() ? 'Kamu: ' : '' }}
-                            {{ $contact->last_message->body ?: '📎 Mengirim lampiran foto' }}
+                            {{ $contact->last_message->sender_id === Auth::id() ? 'You: ' : '' }}
+                            @if($contact->last_message->body)
+                                {{ $contact->last_message->body }}
+                            @elseif($contact->last_message->story_id)
+                                Membalas Story
+                            @elseif($contact->last_message->shared_post_id)
+                                Mengirim kiriman
+                            @else
+                                📎 Mengirim lampiran foto
+                            @endif
                         @else
                             Mulai obrolan dengan {{ '@' . $contact->username }}
                         @endif
@@ -69,18 +77,88 @@
             </div>
         @endif
 
-        <div id="chatMessagesBody" class="flex-1 p-4 md:p-5 overflow-y-auto flex flex-col gap-2.5">
+        <div id="chatMessagesBody" class="flex-1 p-4 md:p-5 overflow-y-auto flex flex-col gap-3">
             @forelse($messages as $msg)
-                @php $isMe = $msg->sender_id === Auth::id(); @endphp
+                @php
+                    $isMe = $msg->sender_id === Auth::id();
+                    $shared = $msg->sharedPost;
+                    $story = $msg->story;
+                    $quickEmojis = ['😂', '😮', '😍', '😢', '👏', '🔥', '🎉', '💯'];
+                    $isQuickReaction = $story && in_array(trim((string) $msg->body), $quickEmojis, true);
+                    $storyOwnerUsername = $story?->user?->username ?? 'user';
+                @endphp
+
                 <div class="max-w-[78%] sm:max-w-[60%] flex flex-col {{ $isMe ? 'self-end items-end' : 'self-start items-start' }}">
+
+                    {{-- BALASAN / QUICK REACTION STORY ALA INSTAGRAM --}}
+                    @if($story)
+                        <div class="flex flex-col {{ $isMe ? 'items-end' : 'items-start' }} mb-1">
+                            <span class="text-[11px] text-slate-400 mb-1.5">
+                                @if($isQuickReaction)
+                                    {{ $isMe ? "Reacted to @{$storyOwnerUsername}'s story" : "Reacted to your story" }}
+                                @else
+                                    {{ $isMe ? "Replied to @{$storyOwnerUsername}'s story" : "Replied to your story" }}
+                                @endif
+                            </span>
+
+                            <div class="flex items-stretch gap-2.5 {{ $isMe ? 'flex-row' : 'flex-row-reverse' }}">
+                                <div class="w-[104px] h-[168px] rounded-2xl overflow-hidden bg-black border border-white/10 shadow-md shrink-0">
+                                    @if($story->media_type === 'video')
+                                        <video src="{{ asset('storage/' . $story->media_path) }}#t=0.5" muted preload="metadata" class="w-full h-full object-cover"></video>
+                                    @else
+                                        <img src="{{ asset('storage/' . $story->media_path) }}" alt="Story" class="w-full h-full object-cover">
+                                    @endif
+                                </div>
+                                <div class="w-[3px] rounded-full bg-white/20 shrink-0"></div>
+                            </div>
+                        </div>
+                    @endif
+
+                    {{-- SHARE POSTINGAN / REELS --}}
+                    @if($shared)
+                        <a href="{{ route('posts.show', $shared) }}"
+                           class="w-60 rounded-2xl overflow-hidden bg-navy-card border border-navy-border hover:border-unpam-blue/60 transition mb-1 text-left block">
+                            <div class="flex items-center gap-2 px-3 py-2 bg-navy-sidebar border-b border-navy-border/60">
+                                <img src="{{ $shared->user->avatar_url ?? '' }}" alt="{{ $shared->user->username ?? 'User' }}"
+                                     class="w-6 h-6 rounded-full object-cover shrink-0">
+                                <span class="text-[11px] font-bold text-white truncate">{{ $shared->user->username ?? 'mahasiswa' }}</span>
+                                @if($shared->media_type === 'video')
+                                    <span class="ml-auto text-[10px] text-unpam-blue font-semibold">Reel</span>
+                                @endif
+                            </div>
+                            <div class="bg-black aspect-square max-h-60 w-full flex items-center justify-center overflow-hidden">
+                                @if($shared->media_type === 'video')
+                                    <video src="{{ asset('storage/' . $shared->image) }}#t=0.5" muted preload="metadata" class="w-full h-full object-cover"></video>
+                                @else
+                                    <img src="{{ asset('storage/' . $shared->image) }}" alt="Shared Post" class="w-full h-full object-cover">
+                                @endif
+                            </div>
+                            @if($shared->caption)
+                                <div class="px-3 py-2 text-[11px] text-slate-300 line-clamp-2">
+                                    <span class="font-semibold text-white mr-1">{{ $shared->user->username ?? '' }}</span>{{ $shared->caption }}
+                                </div>
+                            @endif
+                        </a>
+                    @endif
+
+                    {{-- LAMPIRAN FOTO --}}
                     @if($msg->attachment)
                         <img src="{{ asset('storage/' . $msg->attachment) }}" alt="Attachment" class="w-56 rounded-xl border border-navy-border mb-1">
                     @endif
+
+                    {{-- TEKS BUBBLE ATAU EMOJI BESAR --}}
                     @if($msg->body)
-                        <div class="{{ $isMe ? 'bg-unpam-blue text-white rounded-br-sm' : 'bg-navy-card border border-navy-border text-slate-100 rounded-bl-sm' }} px-4 py-2.5 rounded-2xl text-xs md:text-sm leading-relaxed break-words">
-                            {{ $msg->body }}
-                        </div>
+                        @if($isQuickReaction)
+                            <div class="text-3xl leading-none py-1 select-none">
+                                {{ trim($msg->body) }}
+                            </div>
+                        @else
+                            <div class="{{ $isMe ? 'bg-unpam-blue text-white rounded-br-sm' : 'bg-navy-card border border-navy-border text-slate-100 rounded-bl-sm' }} px-4 py-2 rounded-2xl text-xs md:text-sm leading-relaxed break-words">
+                                {{ $msg->body }}
+                            </div>
+                        @endif
                     @endif
+
                     <span class="text-[10px] text-slate-500 mt-1">{{ $msg->created_at->format('H:i') }}</span>
                 </div>
             @empty

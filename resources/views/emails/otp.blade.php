@@ -2,11 +2,11 @@
 <html>
 <head>
     <meta charset="UTF-8">
-    <title>OTP Unpamgram</title>
+    <title>OTP Linera</title>
 </head>
 <body style="font-family: Arial, sans-serif; background-color: #070d19; color: #f8fafc; padding: 30px;">
     <div style="max-width: 480px; margin: 0 auto; background-color: #0f172a; border: 1px solid #1e293b; border-radius: 12px; padding: 28px;">
-        <h2 style="color: #008DDA; margin-top: 0;">Unpamgram</h2>
+        <h2 style="color: #008DDA; margin-top: 0;">Linera</h2>
         <p style="font-size: 14px; color: #cbd5e1;">Halo <strong>{{ $nama }}</strong> (NIM: {{ $nim }}),</p>
         <p style="font-size: 14px; color: #cbd5e1;">Gunakan kode OTP di bawah ini untuk memverifikasi registrasi akun mahasiswa Universitas Pamulang kamu:</p>
         

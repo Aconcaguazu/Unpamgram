@@ -2,16 +2,31 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Message extends Model
 {
-    protected $fillable = ['sender_id', 'receiver_id', 'body', 'attachment', 'read_at'];
+    use HasFactory;
 
-    protected function casts(): array
+    protected $fillable = [
+        'sender_id',
+        'receiver_id',
+        'shared_post_id',
+        'story_id',
+        'body',
+        'attachment',
+        'is_read',
+    ];
+
+    public function story()
     {
-        return ['read_at' => 'datetime'];
+        return $this->belongsTo(Story::class);
     }
+
+    protected $casts = [
+        'read_at' => 'datetime',
+    ];
 
     public function sender()
     {
@@ -21,5 +36,10 @@ class Message extends Model
     public function receiver()
     {
         return $this->belongsTo(User::class, 'receiver_id');
+    }
+
+    public function sharedPost()
+    {
+        return $this->belongsTo(Post::class, 'shared_post_id');
     }
 }

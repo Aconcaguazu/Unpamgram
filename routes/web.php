@@ -36,6 +36,7 @@ Route::middleware('auth')->group(function () {
     // Profile & Follow
     Route::get('/profile', [ProfileController::class, 'show'])->name('profile');
     Route::get('/u/{username}', [ProfileController::class, 'show'])->name('profile.user');
+    Route::get('/users/{user}/connections', [ProfileController::class, 'connections'])->whereNumber('user')->name('users.connections');
     Route::post('/profile/update', [ProfileController::class, 'update'])->name('profile.update');
     Route::post('/follow/{user}', [ProfileController::class, 'toggleFollow'])->whereNumber('user')->name('users.follow');
 
@@ -44,5 +45,20 @@ Route::middleware('auth')->group(function () {
 
     // Direct Messages
     Route::get('/messages', [MessageController::class, 'index'])->name('messages');
+    Route::get('/messages/popup/contacts', [MessageController::class, 'popupContacts'])->name('messages.popup.contacts');
+    Route::get('/messages/popup/{user:username}', [MessageController::class, 'popupThread'])->name('messages.popup.thread');
+    Route::post('/messages/popup/{user:username}', [MessageController::class, 'popupSend'])->name('messages.popup.send');
     Route::post('/messages/{user}', [MessageController::class, 'send'])->whereNumber('user')->name('messages.send');
+    Route::post('/messages/share/{post}', [MessageController::class, 'sharePost'])->whereNumber('post')->name('messages.share');
+
+    // SNAPGRAM / STORIES (24 JAM)
+    Route::post('/stories', [FeedController::class, 'storeStory'])->name('stories.store');
+    Route::post('/stories/{story}/view', [FeedController::class, 'viewStory'])->name('stories.view');
+    Route::post('/stories/{story}/like', [FeedController::class, 'toggleStoryLike'])->name('stories.like');
+    Route::post('/stories/{story}/reply', [FeedController::class, 'replyStory'])->name('stories.reply');
+    Route::post('/stories/{story}/share', [FeedController::class, 'shareStory'])->name('stories.share');
+    Route::delete('/stories/{story}', [FeedController::class, 'destroyStory'])->name('stories.destroy');
+    Route::post('/posts', [FeedController::class, 'storePost'])->name('posts.store');
+    Route::delete('/posts/{post}', [FeedController::class, 'destroyPost'])->whereNumber('post')->name('posts.destroy');
+    
 });

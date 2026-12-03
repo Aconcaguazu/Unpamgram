@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Daftar Mahasiswa - Unpamgram</title>
+    <title>Daftar Mahasiswa - Linera</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
@@ -28,7 +28,7 @@
             <div class="flex flex-col items-center text-center mb-5">
                 <div class="flex items-center gap-2 text-unpam-blue text-xl font-extrabold">
                     <i class="fa-solid fa-graduation-cap"></i>
-                    <span class="bg-gradient-to-r from-white to-unpam-blue bg-clip-text text-transparent">Unpamgram</span>
+                    <span class="bg-gradient-to-r from-white to-unpam-blue bg-clip-text text-transparent">Linera</span>
                 </div>
                 <p class="text-xs text-slate-400 mt-1.5">Daftar menggunakan NIM aktif Universitas Pamulang</p>
             </div>

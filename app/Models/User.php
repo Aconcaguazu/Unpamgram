@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Storage;
 
 class User extends Authenticatable
 {
@@ -40,9 +41,12 @@ class User extends Authenticatable
 
     public function getAvatarUrlAttribute(): string
     {
-        return $this->avatar
-            ? asset('storage/' . $this->avatar)
-            : 'https://ui-avatars.com/api/?name=' . urlencode($this->name) . '&background=008DDA&color=fff&bold=true';
+        if ($this->avatar && Storage::disk('public')->exists($this->avatar)) {
+            $version = $this->updated_at?->timestamp ?? time();
+            return asset('storage/' . $this->avatar) . '?v=' . $version;
+        }
+
+        return 'https://ui-avatars.com/api/?name=' . urlencode($this->name) . '&background=008DDA&color=fff&bold=true';
     }
 
     public function posts()
